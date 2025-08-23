@@ -1,4 +1,4 @@
-package lb.filter;
+package com.lb.filter;
 
 /**
  * @Title: IPLimitFilter
