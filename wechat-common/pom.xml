@@ -12,6 +12,12 @@
     <artifactId>wechat-common</artifactId>
 
     <dependencies>
+        <!-- 负载均衡 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
         <!-- 引入nacos注册中心 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -100,6 +106,8 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
+
+
 
     </dependencies>
 </project>
