@@ -65,6 +65,8 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
 
         if (StringUtils.isBlank(nickname)) {
             user.setNickname("用户" + DesensitizationUtil.commonDisplay(mobile));
+        }else {
+            user.setNickname(nickname);
         }
         user.setRealName("");
 
