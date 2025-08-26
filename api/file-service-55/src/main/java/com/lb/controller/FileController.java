@@ -1,7 +1,13 @@
 package com.lb.controller;
 
+import com.lb.MinIOConfig;
+import com.lb.MinIOUtils;
+import com.lb.exceptions.GraceException;
 import com.lb.grace.result.GraceJSONResult;
+import com.lb.grace.result.ResponseStatusEnum;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,8 +28,8 @@ import java.io.IOException;
 @RequestMapping("file")
 public class FileController {
 
-    @PostMapping("uploadFace")
-    public GraceJSONResult hello(@RequestParam("file")MultipartFile file,
+    @PostMapping("uploadFace1")
+    public GraceJSONResult uploadFace1(@RequestParam("file")MultipartFile file,
                                  String userId,
                                  HttpServletRequest request) throws IOException {
         String filename = file.getOriginalFilename();
@@ -43,4 +49,34 @@ public class FileController {
 
         return GraceJSONResult.ok();
     }
+
+    @Resource
+    private MinIOConfig minIOConfig;
+
+    @PostMapping("uploadFace")
+    public GraceJSONResult uploadFace(@RequestParam("file")MultipartFile file,
+                                      String userId,
+                                      HttpServletRequest request) throws Exception {
+       if (StringUtils.isBlank(userId)){
+           return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+       }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "face" + "/" + userId + "/" + filename;
+
+        MinIOUtils.uploadFile(minIOConfig.getBucketName(),filename,file.getInputStream());
+
+        String faceUrl = minIOConfig.getFileHost()
+                            + "/"
+                            + minIOConfig.getBucketName()
+                            + "/"
+                            + filename;
+
+        return GraceJSONResult.ok(faceUrl);
+    }
 }
+
