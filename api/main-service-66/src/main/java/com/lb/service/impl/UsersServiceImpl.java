@@ -3,24 +3,19 @@ package com.lb.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.lb.api.feign.FileMicroServiceFeign;
 import com.lb.base.BaseInfoProperties;
-import com.lb.enums.Sex;
 import com.lb.exceptions.GraceException;
 import com.lb.grace.result.ResponseStatusEnum;
 import com.lb.mapper.UsersMapper;
 import com.lb.pojo.Users;
 import com.lb.pojo.bo.ModifyUserBO;
 import com.lb.service.UsersService;
-import com.lb.utils.DesensitizationUtil;
-import com.lb.utils.LocalDateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.File;
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /**
  * <p>
@@ -34,7 +29,6 @@ import java.util.UUID;
 public class UsersServiceImpl extends BaseInfoProperties implements UsersService {
     @Resource
     private UsersMapper usersMapper;
-
 
     @Transactional
     @Override
@@ -70,6 +64,7 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
         }
     }
 
+    @Override
     public Users getById(String userId){
         return usersMapper.selectById(userId);
     }
@@ -84,4 +79,16 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
             return null;
         }
     }
+
+    @Override
+    public Users getByWechatNumOrMobile(String queryString) {
+        QueryWrapper<Users> queryWrapper = new QueryWrapper<Users>()
+                                            .eq("wechat_num",queryString)
+                                            .or()
+                                            .eq("mobile",queryString);
+        Users friend = usersMapper.selectOne(queryWrapper);
+
+        return friend;
+    }
+
 }

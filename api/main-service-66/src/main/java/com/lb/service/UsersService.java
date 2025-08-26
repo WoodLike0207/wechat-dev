@@ -25,4 +25,12 @@ public interface UsersService {
      */
     public Users getById(String userId);
 
+    /**
+     * 根据微信号（账号）或 手机号进行精确匹配
+     * @param queryString
+     * @return
+     */
+    public Users getByWechatNumOrMobile(String queryString);
+
+
 }

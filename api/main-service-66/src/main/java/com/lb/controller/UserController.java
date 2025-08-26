@@ -2,11 +2,14 @@ package com.lb.controller;
 
 import com.lb.base.BaseInfoProperties;
 import com.lb.grace.result.GraceJSONResult;
+import com.lb.grace.result.ResponseStatusEnum;
 import com.lb.pojo.Users;
 import com.lb.pojo.bo.ModifyUserBO;
 import com.lb.pojo.vo.UsersVO;
 import com.lb.service.UsersService;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -100,4 +103,25 @@ public class UserController extends BaseInfoProperties {
 
         return GraceJSONResult.ok(usersVO);
     }
+
+    @PostMapping("queryFriend")
+    public GraceJSONResult queryFriend(String queryString, HttpServletRequest request){
+        if (StringUtils.isBlank(queryString)){
+            return GraceJSONResult.error();
+        }
+
+        Users friend = usersService.getByWechatNumOrMobile(queryString);
+        if (friend == null){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.USER_NOT_EXIST_ERROR);
+        }
+
+        String myId = request.getHeader(HEADER_USER_ID);
+        if (myId.equals(friend.getId())){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.CAN_NOT_ADD_SELF_FRIEND_ERROR);
+        }
+
+        return GraceJSONResult.ok(friend);
+
+    }
+
 }
