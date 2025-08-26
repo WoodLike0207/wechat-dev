@@ -119,5 +119,77 @@ public class FileController {
 
         return null;
     }
+
+    @PostMapping("uploadFriendCircleBg")
+    public GraceJSONResult uploadFriendCircleBg(@RequestParam("file")MultipartFile file,
+                                      String userId) throws Exception {
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "friendCircleBg" + "/" + userId + "/" + dealWithoutFilename(filename);
+
+        String imgUrl = MinIOUtils.uploadFile(
+                minIOConfig.getBucketName(), filename, file.getInputStream(), true
+        );
+
+
+        GraceJSONResult jsonResult = userInfoMicroServiceFeign.updateFriendCircleBg(userId, imgUrl);
+        Object data = jsonResult.getData();
+
+        String json = JsonUtils.objectToJson(data);
+        UsersVO usersVO = JsonUtils.jsonToPojo(json, UsersVO.class);
+
+
+        return GraceJSONResult.ok(usersVO);
+    }
+
+    @PostMapping("uploadChatBg")
+    public GraceJSONResult uploadChatBg(@RequestParam("file")MultipartFile file,
+                                                String userId) throws Exception {
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "chatBg" + "/" + userId + "/" + dealWithoutFilename(filename);
+
+        String imgUrl = MinIOUtils.uploadFile(
+                minIOConfig.getBucketName(), filename, file.getInputStream(), true
+        );
+
+
+        GraceJSONResult jsonResult = userInfoMicroServiceFeign.updateFriendCircleBg(userId, imgUrl);
+        Object data = jsonResult.getData();
+
+        String json = JsonUtils.objectToJson(data);
+        UsersVO usersVO = JsonUtils.jsonToPojo(json, UsersVO.class);
+
+
+        return GraceJSONResult.ok(usersVO);
+    }
+
+    private String dealWithFilename(String filename) {
+        String suffixName = filename.substring(filename.lastIndexOf("."));
+        String fName = filename.substring(0, filename.lastIndexOf("."));
+        String uuid = UUID.randomUUID().toString();
+        return fName + "-" + uuid + suffixName;
+    }
+
+    private String dealWithoutFilename(String filename) {
+        String suffixName = filename.substring(filename.lastIndexOf("."));
+        String uuid = UUID.randomUUID().toString();
+        return uuid + suffixName;
+    }
+
 }
 
