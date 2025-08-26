@@ -137,6 +137,6 @@ public class IPLimitFilter extends BaseInfoProperties implements GlobalFilter, O
 
     @Override
     public int getOrder() {
-        return 0;
+        return 1;
     }
 }
