@@ -1,6 +1,7 @@
 package com.lb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.lb.api.feign.FileMicroServiceFeign;
 import com.lb.base.BaseInfoProperties;
 import com.lb.enums.Sex;
 import com.lb.exceptions.GraceException;
@@ -17,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -49,6 +51,9 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
             String isExist = redis.get(REDIS_USER_ALREADY_UPDATE_WECHAT_NUM + ":" + userId);
             if (StringUtils.isNotBlank(isExist)){
                 GraceException.display(ResponseStatusEnum.WECHAT_NUM_ALREADY_MODIFIED_ERROR);
+            } else { // 修改微信二维码
+                String wechatNumUrl = getQrCodeUrl(wechatNum, userId);
+                pendingUser.setWechatNumImg(wechatNumUrl);
             }
         }
 
@@ -67,5 +72,16 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
 
     public Users getById(String userId){
         return usersMapper.selectById(userId);
+    }
+
+    @Resource
+    private FileMicroServiceFeign fileMicroServiceFeign;
+
+    private String getQrCodeUrl(String wechatNumber, String userId) {
+        try {
+            return fileMicroServiceFeign.generatorQrCode(wechatNumber,userId);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

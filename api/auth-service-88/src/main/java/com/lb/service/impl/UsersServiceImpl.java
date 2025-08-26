@@ -2,6 +2,7 @@ package com.lb.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.lb.api.feign.FileMicroServiceFeign;
 import com.lb.base.BaseInfoProperties;
 import com.lb.enums.Sex;
 import com.lb.grace.result.GraceJSONResult;
@@ -60,8 +61,8 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
         String wechatNum = "wx" + split[0] + split[1];
         user.setWechatNum(wechatNum);
 
-        // FIXME
-        user.setWechatNumImg(USER_FACE1);
+        String qrCodeUrl = getQrCodeUrl(wechatNum, TEMP_STRING);
+        user.setWechatNumImg(qrCodeUrl);
 
         if (StringUtils.isBlank(nickname)) {
             user.setNickname("用户" + DesensitizationUtil.commonDisplay(mobile));
@@ -92,5 +93,15 @@ public class UsersServiceImpl extends BaseInfoProperties implements UsersService
         return user;
     }
 
+    @Resource
+    private FileMicroServiceFeign fileMicroServiceFeign;
+
+    private String getQrCodeUrl(String wechatNumber, String userId) {
+        try {
+            return fileMicroServiceFeign.generatorQrCode(wechatNumber,userId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
 }

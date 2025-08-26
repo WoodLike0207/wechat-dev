@@ -3,7 +3,6 @@ package com.lb.controller;
 import com.lb.MinIOConfig;
 import com.lb.MinIOUtils;
 import com.lb.api.feign.UserInfoMicroServiceFeign;
-import com.lb.exceptions.GraceException;
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.grace.result.ResponseStatusEnum;
 import com.lb.pojo.vo.UsersVO;
@@ -99,8 +98,8 @@ public class FileController {
         return GraceJSONResult.ok(usersVO);
     }
 
-    @PostMapping("generatorQrcode")
-    public String generatorQrcode(String wechatNumber, String userId) throws Exception {
+    @PostMapping("generatorQrCode")
+    public String generatorQrCode(String wechatNumber, String userId) throws Exception {
         HashMap<String,String> map = new HashMap<>();
         map.put("wechatNumber", wechatNumber);
         map.put("userId", userId);
