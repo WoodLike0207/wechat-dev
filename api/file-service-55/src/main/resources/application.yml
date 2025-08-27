@@ -10,8 +10,8 @@ spring:
     active: dev
   servlet:
     multipart:
-      max-file-size: 2MB      # 文件上传大小的限制
-      max-request-size: 2MB   # 文件最大请求限制
+      max-file-size: 100MB      # 文件上传大小的限制
+      max-request-size: 100MB   # 文件最大请求限制
 
 # 日志级别
 logging:

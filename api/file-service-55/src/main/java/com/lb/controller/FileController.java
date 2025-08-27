@@ -178,6 +178,28 @@ public class FileController {
         return GraceJSONResult.ok(usersVO);
     }
 
+    @PostMapping("uploadFriendCircleImage")
+    public GraceJSONResult uploadFriendCircleImage(@RequestParam("file")MultipartFile file,
+                                        String userId) throws Exception {
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "friendCircleImage" + "/" + userId + "/" + dealWithoutFilename(filename);
+
+        String imgUrl = MinIOUtils.uploadFile(
+                minIOConfig.getBucketName(), filename, file.getInputStream(), true
+        );
+
+
+        return GraceJSONResult.ok(imgUrl);
+    }
+
     private String dealWithFilename(String filename) {
         String suffixName = filename.substring(filename.lastIndexOf("."));
         String fName = filename.substring(0, filename.lastIndexOf("."));
