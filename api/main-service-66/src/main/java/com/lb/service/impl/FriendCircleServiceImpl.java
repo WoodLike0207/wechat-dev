@@ -11,6 +11,7 @@ import com.lb.pojo.FriendCircleLiked;
 import com.lb.pojo.Users;
 import com.lb.pojo.bo.FriendCircleBO;
 import com.lb.pojo.vo.FriendCircleVO;
+import com.lb.service.CommentService;
 import com.lb.service.FriendCircleService;
 import com.lb.service.UsersService;
 import com.lb.utils.PagedGridResult;
@@ -40,6 +41,8 @@ public class FriendCircleServiceImpl extends BaseInfoProperties implements Frien
     private FriendCircleMapperCustom friendCircleMapperCustom;
     @Resource
     private FriendCircleLikedMapper circleLikedMapper;
+    @Resource
+    private CommentService commentService;
 
     @Resource
     private UsersService usersService;

@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * @Title: CommentController
  * @Author Wood
@@ -32,6 +34,12 @@ public class CommentController extends BaseInfoProperties {
         CommentVO commentVO = commentService.createComment(commentBO);
 
         return GraceJSONResult.ok(commentVO);
+    }
+
+    @PostMapping("query")
+    public GraceJSONResult query(String friendCircleId){
+        List<CommentVO> commentVOS = commentService.queryAll(friendCircleId);
+        return GraceJSONResult.ok(commentVOS);
     }
 
 }

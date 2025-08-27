@@ -5,7 +5,9 @@ import com.lb.grace.result.GraceJSONResult;
 import com.lb.pojo.FriendCircle;
 import com.lb.pojo.FriendCircleLiked;
 import com.lb.pojo.bo.FriendCircleBO;
+import com.lb.pojo.vo.CommentVO;
 import com.lb.pojo.vo.FriendCircleVO;
+import com.lb.service.CommentService;
 import com.lb.service.FriendCircleService;
 import com.lb.utils.PagedGridResult;
 import jakarta.annotation.Resource;
@@ -22,6 +24,8 @@ import java.util.List;
 public class FriendCircleController extends BaseInfoProperties {
     @Resource
     private FriendCircleService friendCircleService;
+    @Resource
+    private CommentService commentService;
 
     @PostMapping("publish")
     public GraceJSONResult publish(@RequestBody FriendCircleBO friendCircleBO,
@@ -55,6 +59,9 @@ public class FriendCircleController extends BaseInfoProperties {
 
             boolean res = friendCircleService.doILike(friendCircleId, userId);
             f.setDoILike(res);
+
+            List<CommentVO> commentVOS = commentService.queryAll(friendCircleId);
+            f.setCommentList(commentVOS);
         }
 
         return GraceJSONResult.ok(result);

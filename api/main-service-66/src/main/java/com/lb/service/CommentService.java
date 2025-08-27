@@ -3,6 +3,8 @@ package com.lb.service;
 import com.lb.pojo.bo.CommentBO;
 import com.lb.pojo.vo.CommentVO;
 
+import java.util.List;
+
 /**
  * @Title: CommentService
  * @Author Wood
@@ -18,4 +20,7 @@ public interface CommentService {
      * @return
      */
     public CommentVO createComment(CommentBO commentBO);
+
+
+    public List<CommentVO> queryAll(String friendCircleId);
 }

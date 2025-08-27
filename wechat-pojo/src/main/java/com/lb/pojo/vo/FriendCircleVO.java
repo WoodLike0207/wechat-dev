@@ -30,5 +30,5 @@ public class FriendCircleVO implements Serializable {
 
     private Boolean doILike = false;
     private List<FriendCircleLiked> likedFriends = new ArrayList<>();
-    private List<Comment> commentList = new ArrayList<>();
+    private List<CommentVO> commentList = new ArrayList<>();
 }
