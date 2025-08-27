@@ -28,4 +28,18 @@ public interface FriendCircleService {
     public PagedGridResult queryList(String userId,
                                      Integer page,
                                      Integer pageSize);
+
+    /**
+     * 点赞朋友圈
+     * @param friendCircleId
+     * @param userId
+     */
+    public void like(String friendCircleId, String userId);
+
+    /**
+     * 取消点赞朋友圈
+     * @param friendCircleId
+     * @param userId
+     */
+    public void unLike(String friendCircleId, String userId);
 }
