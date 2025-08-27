@@ -1,5 +1,6 @@
 package com.lb.service;
 
+import com.lb.enums.YesOrNo;
 import com.lb.pojo.Friendship;
 import com.lb.pojo.vo.ContactsVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,4 +30,24 @@ public interface FriendshipService {
      * @return
      */
     public List<ContactsVO> queryMyFriends(String myId);
+
+    /**
+     * 修改我的好友的备注名
+     * @param myId
+     * @param friendId
+     * @param friendRemark
+     */
+    public void updateFriendRemark(String myId,
+                                   String friendId,
+                                   String friendRemark);
+
+    /**
+     * 拉黑或者恢复好友
+     * @param myId
+     * @param friendId
+     * @param yesOrNo
+     */
+    public void updateBlackList(String myId,
+                                String friendId,
+                                YesOrNo yesOrNo);
 }
