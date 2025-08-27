@@ -32,4 +32,10 @@ public class FriendShipController extends BaseInfoProperties {
         Friendship friendship = friendshipService.getFriendship(myId, friendId);
         return GraceJSONResult.ok(friendship);
     }
+
+    @PostMapping("queryMyFriends")
+    public GraceJSONResult queryMyFriends(HttpServletRequest request){
+        String myId = request.getHeader(HEADER_USER_ID);
+        return GraceJSONResult.ok(friendshipService.queryMyFriends(myId));
+    }
 }
