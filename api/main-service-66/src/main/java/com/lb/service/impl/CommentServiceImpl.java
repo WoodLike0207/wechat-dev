@@ -1,5 +1,6 @@
 package com.lb.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.lb.base.BaseInfoProperties;
 import com.lb.mapper.CommentMapper;
 import com.lb.mapper.CommentMapperCustom;
@@ -62,5 +63,16 @@ public class CommentServiceImpl extends BaseInfoProperties implements CommentSer
         HashMap<String,Object> map = new HashMap<>();
         map.put("friendCircleId",friendCircleId);
         return commentMapperCustom.queryFriendCircleComments(map);
+    }
+
+    @Transactional
+    @Override
+    public void deleteComment(String commentUserId, String commentId, String friendCircleId) {
+        QueryWrapper<Comment> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.eq("id", commentId);
+        deleteWrapper.eq("comment_user_id", commentUserId);
+        deleteWrapper.eq("friend_circle_id", friendCircleId);
+
+        commentMapper.delete(deleteWrapper);
     }
 }
