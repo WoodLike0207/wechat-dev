@@ -2,7 +2,10 @@ package com.lb.controller;
 
 import com.lb.base.BaseInfoProperties;
 import com.lb.grace.result.GraceJSONResult;
+import com.lb.pojo.FriendCircle;
+import com.lb.pojo.FriendCircleLiked;
 import com.lb.pojo.bo.FriendCircleBO;
+import com.lb.pojo.vo.FriendCircleVO;
 import com.lb.service.FriendCircleService;
 import com.lb.utils.PagedGridResult;
 import jakarta.annotation.Resource;
@@ -11,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @RestController
@@ -42,6 +46,17 @@ public class FriendCircleController extends BaseInfoProperties {
 
         PagedGridResult result = friendCircleService.queryList(userId, page, pageSize);
 
+        List<FriendCircleVO> list = (List<FriendCircleVO>) result.getRows();
+        for (FriendCircleVO f : list) {
+            String friendCircleId = f.getFriendCircleId();
+
+            List<FriendCircleLiked> likeds = friendCircleService.queryLikedFriends(friendCircleId);
+            f.setLikedFriends(likeds);
+
+            boolean res = friendCircleService.doILike(friendCircleId, userId);
+            f.setDoILike(res);
+        }
+
         return GraceJSONResult.ok(result);
     }
 
@@ -59,5 +74,13 @@ public class FriendCircleController extends BaseInfoProperties {
         friendCircleService.unLike(friendCircleId,userId);
 
         return GraceJSONResult.ok();
+    }
+
+    @PostMapping("likedFriends")
+    public GraceJSONResult likedFriends(String friendCircleId,
+                                        HttpServletRequest request) {
+        List<FriendCircleLiked> likedList =
+                friendCircleService.queryLikedFriends(friendCircleId);
+        return GraceJSONResult.ok(likedList);
     }
 }

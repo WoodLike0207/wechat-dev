@@ -15,12 +15,14 @@ import com.lb.service.FriendCircleService;
 import com.lb.service.UsersService;
 import com.lb.utils.PagedGridResult;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -104,6 +106,19 @@ public class FriendCircleServiceImpl extends BaseInfoProperties implements Frien
 
         // 删除标记的那个用户点赞过的朋友圈
         redis.del(REDIS_DOES_USER_LIKE_FRIEND_CIRCLE + ":" + friendCircleId + ":" + userId);
+    }
+
+    @Override
+    public List<FriendCircleLiked> queryLikedFriends(String friendCircleId) {
+        QueryWrapper<FriendCircleLiked> queryWrapper = new QueryWrapper<FriendCircleLiked>()
+                .eq("friend_circle_id",friendCircleId);
+        return circleLikedMapper.selectList(queryWrapper);
+    }
+
+    @Override
+    public boolean doILike(String friendCircleId, String userId) {
+        String isExist = redis.get(REDIS_DOES_USER_LIKE_FRIEND_CIRCLE + ":" + friendCircleId + ":" + userId);
+        return StringUtils.isNotBlank(isExist);
     }
 
     private FriendCircle selectFriend(String friendCircleId) {

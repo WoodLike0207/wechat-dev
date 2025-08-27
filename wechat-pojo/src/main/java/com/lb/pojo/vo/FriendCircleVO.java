@@ -28,6 +28,7 @@ public class FriendCircleVO implements Serializable {
     private String images;
     private LocalDateTime publishTime;
 
+    private Boolean doILike = false;
     private List<FriendCircleLiked> likedFriends = new ArrayList<>();
     private List<Comment> commentList = new ArrayList<>();
 }
