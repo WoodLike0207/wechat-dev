@@ -4,8 +4,10 @@ import com.lb.base.BaseInfoProperties;
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.pojo.bo.FriendCircleBO;
 import com.lb.service.FriendCircleService;
+import com.lb.utils.PagedGridResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -28,5 +30,18 @@ public class FriendCircleController extends BaseInfoProperties {
         friendCircleService.publish(friendCircleBO);
 
         return GraceJSONResult.ok();
+    }
+
+    @PostMapping("queryList")
+    public GraceJSONResult queryList(String userId,
+            @RequestParam(defaultValue = "1" , name = "page") Integer page,
+            @RequestParam (defaultValue = "10", name = "pageSize") Integer pageSize){
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.error();
+        }
+
+        PagedGridResult result = friendCircleService.queryList(userId, page, pageSize);
+
+        return GraceJSONResult.ok(result);
     }
 }

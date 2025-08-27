@@ -1,6 +1,7 @@
 package com.lb.service;
 
 import com.lb.pojo.bo.FriendCircleBO;
+import com.lb.utils.PagedGridResult;
 
 /**
  * @Title: FriendCircleService
@@ -16,4 +17,15 @@ public interface FriendCircleService {
      * @param friendCircleBO
      */
     public void publish(FriendCircleBO friendCircleBO);
+
+    /**
+     * 分页查询朋友圈图文列表
+     * @param userId
+     * @param page
+     * @param pageSize
+     * @return
+     */
+    public PagedGridResult queryList(String userId,
+                                     Integer page,
+                                     Integer pageSize);
 }
