@@ -1,9 +1,12 @@
 package com.lb.controller;
 
+import com.lb.base.BaseInfoProperties;
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.pojo.bo.NewFriendRequestBO;
 import com.lb.service.FriendRequestService;
+import com.lb.utils.PagedGridResult;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("friendRequest")
 @Slf4j
-public class FriendRequestController {
+public class FriendRequestController extends BaseInfoProperties {
     @Resource
     private FriendRequestService friendRequestService;
 
@@ -28,4 +31,30 @@ public class FriendRequestController {
 
         return GraceJSONResult.ok();
     }
+
+    @PostMapping("queryNew")
+    public GraceJSONResult queryNew(HttpServletRequest request,
+           @RequestParam(defaultValue = "1" , name = "page") Integer page,
+           @RequestParam (defaultValue = "10", name = "pageSize") Integer pageSize){
+
+        String userId = request.getHeader(HEADER_USER_ID);
+
+        PagedGridResult result = friendRequestService.queryNewFriendList(userId, page, pageSize);
+
+        return GraceJSONResult.ok(result);
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

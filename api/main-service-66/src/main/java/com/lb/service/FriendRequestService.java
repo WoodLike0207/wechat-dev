@@ -2,6 +2,7 @@ package com.lb.service;
 
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.pojo.bo.NewFriendRequestBO;
+import com.lb.utils.PagedGridResult;
 import org.springframework.web.bind.annotation.PostMapping;
 
 /**
@@ -18,4 +19,8 @@ public interface FriendRequestService {
      * @param friendRequestBO
      */
     public void addNewRequest(NewFriendRequestBO friendRequestBO);
+
+    public PagedGridResult queryNewFriendList(String userId,
+                                              Integer page,
+                                              Integer pageSize);
 }

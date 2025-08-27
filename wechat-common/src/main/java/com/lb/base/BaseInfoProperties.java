@@ -1,6 +1,8 @@
 package com.lb.base;
 
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.lb.utils.PagedGridResult;
 import com.lb.utils.RedisOperator;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
@@ -172,7 +174,7 @@ public class BaseInfoProperties {
      * @param pageInfo
      * @return
      */
-    /*public PagedGridResult setterPagedGridPlus(Page<?> pageInfo) {
+    public PagedGridResult setterPagedGridPlus(Page<?> pageInfo) {
 
         //获取分页数据
         List<?> list = pageInfo.getRecords();
@@ -190,7 +192,7 @@ public class BaseInfoProperties {
         gridResult.setRecords(pageInfo.getTotal());
         gridResult.setTotal(pageInfo.getPages());
         return gridResult;
-    }*/
+    }
 
     /**
      * 调用支付中心需要开通账号
