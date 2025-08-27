@@ -23,4 +23,11 @@ public interface FriendRequestService {
     public PagedGridResult queryNewFriendList(String userId,
                                               Integer page,
                                               Integer pageSize);
+
+    /**
+     * 通过好友的请求
+     * @param friendRequestId
+     * @param friendRemark
+     */
+    public void passNewFriend(String friendRequestId, String friendRemark);
 }
