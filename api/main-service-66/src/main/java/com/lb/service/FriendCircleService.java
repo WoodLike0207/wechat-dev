@@ -60,4 +60,11 @@ public interface FriendCircleService {
      * @return
      */
     public boolean doILike(String friendCircleId, String userId);
+
+    /**
+     * 删除朋友圈图文数据
+     * @param friendCircleId
+     * @param userId
+     */
+    public void delete(String friendCircleId, String userId);
 }

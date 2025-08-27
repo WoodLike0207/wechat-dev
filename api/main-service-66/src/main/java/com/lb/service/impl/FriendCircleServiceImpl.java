@@ -124,6 +124,17 @@ public class FriendCircleServiceImpl extends BaseInfoProperties implements Frien
         return StringUtils.isNotBlank(isExist);
     }
 
+    @Transactional
+    @Override
+    public void delete(String friendCircleId, String userId) {
+
+        QueryWrapper<FriendCircle> deleteWrapper = new QueryWrapper<>();
+        deleteWrapper.eq("id", friendCircleId);
+        deleteWrapper.eq("user_id", userId);
+
+        friendCircleMapper.delete(deleteWrapper);
+    }
+
     private FriendCircle selectFriend(String friendCircleId) {
         return friendCircleMapper.selectById(friendCircleId);
     }
