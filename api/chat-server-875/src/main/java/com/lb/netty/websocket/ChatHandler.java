@@ -4,6 +4,7 @@ import com.lb.enums.MsgTypeEnum;
 import com.lb.pojo.netty.ChatMsg;
 import com.lb.pojo.netty.DataContent;
 import com.lb.utils.JsonUtils;
+import com.lb.utils.LocalDateUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
@@ -18,6 +19,7 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 import org.springframework.http.MediaType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @Title: HttpHandler
@@ -59,9 +61,36 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
             // 当websocket初次open的时候，初始化channel，把channel与用户id关联起来
             UserChannelSession.putMultiChannels(senderId,currentChannel);
             UserChannelSession.putUserChannelIdRelation(currentChannelId,senderId);
-        }
+        }else if (msgType == MsgTypeEnum.WORDS.type){
+            // 发送消息
+            List<Channel> receiverChannels = UserChannelSession.getMultiChannels(receiverId);
+            if (receiverChannels == null || receiverChannels.isEmpty()){
+                chatMsg.setIsReceiverOnLine(false);
+            }else {
+                chatMsg.setIsReceiverOnLine(true);
 
-        // currentChannel.writeAndFlush(new TextWebSocketFrame(currentChannelId));
+                // 当receiverChannels为空不为空的时候，同账户多端设备接受消息
+                for (Channel c : receiverChannels) {
+                    Channel findChannel = clients.find(c.id());
+
+                    // 若 findChannel != null，说明接收者在当前服务实例上在线
+                    if (findChannel != null){
+                        dataContent.setChatMsg(chatMsg);
+                        String chatTimeFormat = LocalDateUtils
+                                .format(chatMsg.getChatTime(),
+                                        LocalDateUtils.DATETIME_PATTERN_2);
+                        dataContent.setChatTime(chatTimeFormat);
+                        // 发送消息给在线的用户
+                        findChannel.writeAndFlush(
+                                new TextWebSocketFrame(
+                                        JsonUtils.objectToJson(dataContent)
+                                )
+                        );
+                    }
+                }
+            }
+
+        }
 
         UserChannelSession.outputMulti();
     }
