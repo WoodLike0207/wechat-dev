@@ -42,11 +42,9 @@ public class WSServerInitializer extends ChannelInitializer<SocketChannel> {
         // 如果是读空闲或者写空间，不做任何处理
         pipeline.addLast(new IdleStateHandler(8,
                 10,
-                12));
+                300 * 60));
 
         pipeline.addLast(new HeartBeatHandler());
-
-
 
         // ============ 增加心跳支持 end   ===================
 

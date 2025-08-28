@@ -6,6 +6,8 @@ import com.lb.api.feign.UserInfoMicroServiceFeign;
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.grace.result.ResponseStatusEnum;
 import com.lb.pojo.vo.UsersVO;
+import com.lb.pojo.vo.VideoMsgVO;
+import com.lb.utils.JcodecVideoUtil;
 import com.lb.utils.JsonUtils;
 import com.lb.utils.QrCodeUtils;
 import jakarta.annotation.Resource;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.UUID;
@@ -198,6 +201,76 @@ public class FileController {
 
 
         return GraceJSONResult.ok(imgUrl);
+    }
+
+    @PostMapping("uploadChatPhoto")
+    public GraceJSONResult uploadChatPhoto(@RequestParam("file")MultipartFile file,
+                                                   String userId) throws Exception {
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "chat" + "/"
+                + userId + "/"
+                + "photo" + "/"
+                + dealWithoutFilename(filename);
+
+        String imgUrl = MinIOUtils.uploadFile(
+                minIOConfig.getBucketName(), filename, file.getInputStream(), true
+        );
+
+
+        return GraceJSONResult.ok(imgUrl);
+    }
+
+    @PostMapping("uploadChatVideo")
+    public GraceJSONResult uploadChatVideo(@RequestParam("file")MultipartFile file,
+                                           String userId) throws Exception {
+        if (StringUtils.isBlank(userId)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();
+        if (StringUtils.isBlank(filename)){
+            return GraceJSONResult.errorCustom(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "chat" + "/"
+                + userId + "/"
+                + "video" + "/"
+                + dealWithoutFilename(filename);
+
+        String videoUrl = MinIOUtils.uploadFile(
+                minIOConfig.getBucketName(), filename, file.getInputStream(), true
+        );
+
+        String coverName = UUID.randomUUID().toString() + ".jpg";
+        String coverPath = JcodecVideoUtil.videoFramesPath
+                            + File.separator + "videos"
+                            + File.separator + coverName;
+
+        File coverFile = new File(coverPath);
+        if (!coverFile.getParentFile().exists()){
+            coverFile.getParentFile().mkdirs();
+        }
+
+        JcodecVideoUtil.fetchFrame(file,coverFile);
+
+        String coverUrl = MinIOUtils.uploadFile(minIOConfig.getBucketName(),
+                coverName,
+                new FileInputStream(coverFile),
+                true);
+
+        VideoMsgVO videoMsgVO = new VideoMsgVO();
+        videoMsgVO.setVideoPath(videoUrl);
+        videoMsgVO.setCover(coverUrl);
+
+        return GraceJSONResult.ok(videoMsgVO);
     }
 
     private String dealWithFilename(String filename) {
