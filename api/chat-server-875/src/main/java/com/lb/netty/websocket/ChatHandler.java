@@ -1,0 +1,121 @@
+package com.lb.netty.websocket;
+
+import com.lb.enums.MsgTypeEnum;
+import com.lb.pojo.netty.ChatMsg;
+import com.lb.pojo.netty.DataContent;
+import com.lb.utils.JsonUtils;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.channel.group.ChannelGroup;
+import io.netty.channel.group.DefaultChannelGroup;
+import io.netty.handler.codec.http.*;
+import io.netty.handler.codec.http.websocketx.TextWebSocketFrame;
+import io.netty.util.CharsetUtil;
+import io.netty.util.concurrent.GlobalEventExecutor;
+import org.springframework.http.MediaType;
+
+import java.time.LocalDateTime;
+
+/**
+ * @Title: HttpHandler
+ * @Author Wood
+ * @Package com.lb.netty
+ * @Date 2025/8/28 9:39
+ * @description: 自定义助手类
+ */
+// TextWebSocketFrame : 用于为WebSocket专门处理的文本数据对象，Frame是数据的载体
+public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame> {
+    public static ChannelGroup clients =
+            new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
+
+    @Override
+    protected void channelRead0(ChannelHandlerContext channelHandlerContext, TextWebSocketFrame msg) throws Exception {
+        String content = msg.text();
+        System.out.println("接收到数据：" + content);
+
+        // 1. 获取客户端发来的消息并解析
+        DataContent dataContent = JsonUtils.jsonToPojo(content, DataContent.class);
+        ChatMsg chatMsg = dataContent.getChatMsg();
+
+        String msgText = chatMsg.getMsg();
+        String receiverId = chatMsg.getReceiverId();
+        String senderId = chatMsg.getSenderId();
+
+        chatMsg.setChatTime(LocalDateTime.now());
+        Integer msgType = chatMsg.getMsgType();
+
+        Channel currentChannel = channelHandlerContext.channel();
+        String currentChannelId = currentChannel.id().asLongText();
+        String currentChannelIdShort = currentChannel.id().asShortText();
+
+//        System.out.println("客户端currentChannelId: " + currentChannelId);
+//        System.out.println("客户端currentChannelIdShort: " + currentChannelIdShort);
+
+        // 2. 判断消息类型，根据不同的消息处理业务
+        if (msgType == MsgTypeEnum.CONNECT_INIT.type){
+            // 当websocket初次open的时候，初始化channel，把channel与用户id关联起来
+            UserChannelSession.putMultiChannels(senderId,currentChannel);
+            UserChannelSession.putUserChannelIdRelation(currentChannelId,senderId);
+        }
+
+        // currentChannel.writeAndFlush(new TextWebSocketFrame(currentChannelId));
+
+        UserChannelSession.outputMulti();
+    }
+
+    /**
+     * 客户端连接到服务器之后（打开连接）
+     * @param ctx
+     * @throws Exception
+     */
+    @Override
+    public void handlerAdded(ChannelHandlerContext ctx) throws Exception {
+        Channel currentChannel = ctx.channel();
+        String currentChannelId = currentChannel.id().asLongText();
+        System.out.println("客户端建立连接，channel对应的长id: " + currentChannelId);
+
+        // 获得客户端的channel，并且输入到ChannelGroup中进行管理（作为一个客户端群组）
+        clients.add(currentChannel);
+    }
+
+    /**
+     * 关闭连接，移除channel
+     * @param ctx
+     * @throws Exception
+     */
+    @Override
+    public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {
+        Channel currentChannel = ctx.channel();
+        String currentChannelId = currentChannel.id().asLongText();
+        System.out.println("客户端关闭连接，channel对应的长id: " + currentChannelId);
+
+        // 移除多余的会话
+        String userId = UserChannelSession.getUserIdByChannelId(currentChannelId);
+        UserChannelSession.removeUselessChannels(userId,currentChannelId);
+
+        clients.remove(currentChannel);
+    }
+
+    /**
+     * 发送异常捕获，移除channel
+     * @param ctx
+     * @param cause
+     * @throws Exception
+     */
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
+        Channel currentChannel = ctx.channel();
+        String currentChannelId = currentChannel.id().asLongText();
+        System.out.println("发生异常捕获，channel对应的长id: " + currentChannelId);
+
+        ctx.channel().close();
+        clients.remove(currentChannel);
+
+        // 移除多余的会话
+        String userId = UserChannelSession.getUserIdByChannelId(currentChannelId);
+        UserChannelSession.removeUselessChannels(userId,currentChannelId);
+    }
+}
