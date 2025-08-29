@@ -27,7 +27,7 @@ public class BaiduSpeechController {
     // https://console.bce.baidu.com/ai/?_=1654072308579&fromai=1#/ai/speech/app/list
     //设置APPID/AK/SK
 
-    @PostMapping(value = "uploadVoice")
+    @PostMapping(value = "uploadVoice" )
     public GraceJSONResult uploadFile(@RequestParam("file") MultipartFile file) throws Exception {
         byte[] pcmbytedata = mp3ConvertToPcm(file.getInputStream());
         HashMap<String,Object> options = new HashMap<String,Object>();

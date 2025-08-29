@@ -1,16 +1,12 @@
-/*
 package com.lb.utils;
 
-import com.squareup.okhttp.OkHttpClient;
-import com.squareup.okhttp.Request;
-import com.squareup.okhttp.Response;
+
 import lombok.extern.slf4j.Slf4j;
 import com.lb.grace.result.GraceJSONResult;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
-*/
-/**
- * @Auther 风间影月
- *//*
 
 @Slf4j
 public class OkHttpUtil {
@@ -32,4 +28,3 @@ public class OkHttpUtil {
     }
 
 }
-*/

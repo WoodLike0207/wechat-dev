@@ -1,10 +1,12 @@
 package com.lb.netty.websocket;
 
 import com.lb.enums.MsgTypeEnum;
+import com.lb.grace.result.GraceJSONResult;
 import com.lb.pojo.netty.ChatMsg;
 import com.lb.pojo.netty.DataContent;
 import com.lb.utils.JsonUtils;
 import com.lb.utils.LocalDateUtils;
+import com.lb.utils.OkHttpUtil;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
@@ -45,6 +47,16 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
         String msgText = chatMsg.getMsg();
         String receiverId = chatMsg.getReceiverId();
         String senderId = chatMsg.getSenderId();
+
+        // 判断是否黑名单 start
+        GraceJSONResult result = OkHttpUtil.get("http://127.0.0.1:1000/friendship/isBlack?friendId1st=" + receiverId
+                + "&friendId2nd=" + senderId);
+        boolean isBlack = (Boolean)result.getData();
+        System.out.println("当前的黑名单关系为: " + isBlack);
+        if (isBlack) {
+            return;
+        }
+        // 判断是否黑名单 end
 
         chatMsg.setChatTime(LocalDateTime.now());
         Integer msgType = chatMsg.getMsgType();
