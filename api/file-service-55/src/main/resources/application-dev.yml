@@ -16,8 +16,8 @@ spring:
 #    virtual-host: wechat-dev
 
 minio:
-  endpoint: http://127.0.0.1:9000     # MinIO服务地址
-  fileHost: http://127.0.0.1:9000     # 文件地址host
+  endpoint: http://10.25.128.222:9000     # MinIO服务地址
+  fileHost: http://10.25.128.222:9000     # 文件地址host
   bucketName: wechat                  # 存储桶bucket名称
   accessKey: imooc                    # 用户名
   secretKey: imooc123456              # 密码
