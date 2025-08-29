@@ -31,4 +31,10 @@ public interface ChatMessageService {
                                             String receiverId,
                                             Integer page,
                                             Integer pageSize);
+
+    /**
+     * 标记语音聊天的签收已读
+     * @param msgId
+     */
+    public void updateMsgSignRead(String msgId);
 }

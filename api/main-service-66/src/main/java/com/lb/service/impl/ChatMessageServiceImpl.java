@@ -67,4 +67,14 @@ public class ChatMessageServiceImpl extends BaseInfoProperties implements ChatMe
 
         return setterPagedGridPlus(pageInfo);
     }
+
+    @Transactional
+    @Override
+    public void updateMsgSignRead(String msgId) {
+        ChatMessage chatMessage = new ChatMessage();
+        chatMessage.setId(msgId);
+        chatMessage.setIsRead(true);
+
+        chatMessageMapper.updateById(chatMessage);
+    }
 }
