@@ -1,7 +1,11 @@
 package com.lb.netty.websocket;
 
+import com.a3test.component.idworker.IdWorkerConfigBean;
+import com.a3test.component.idworker.Snowflake;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.lb.enums.MsgTypeEnum;
 import com.lb.grace.result.GraceJSONResult;
+import com.lb.netty.mq.MessagePublisher;
 import com.lb.pojo.netty.ChatMsg;
 import com.lb.pojo.netty.DataContent;
 import com.lb.utils.JsonUtils;
@@ -77,6 +81,19 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
                 || msgType == MsgTypeEnum.IMAGE.type
                 || msgType == MsgTypeEnum.VIDEO.type
                 || msgType == MsgTypeEnum.VOICE.type){
+
+            // 此处为mq异步解耦，保存信息到数据库，数据库无法获得信息的主键id，
+            // 所以此处可以用snowflake直接生成唯一的主键id
+            Snowflake snowflake = new Snowflake(new IdWorkerConfigBean());
+            String sid = snowflake.nextId();
+            System.out.println("sid = " + sid);
+
+            String iid = IdWorker.getIdStr();
+            System.out.println("iid = " + iid);
+
+            chatMsg.setMsgId(sid);
+
+
             // 发送消息
             List<Channel> receiverChannels = UserChannelSession.getMultiChannels(receiverId);
             if (receiverChannels == null || receiverChannels.isEmpty()){
@@ -108,6 +125,9 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
                     }
                 }
             }
+
+            // 把聊天信息作为mq的消息发送给消费者进行消费处理(保存到数据库)
+            MessagePublisher.sendMsgToSave(chatMsg);
         }
 
         List<Channel> myOtherChannels = UserChannelSession.getMyOtherChannels(senderId, currentChannelId);

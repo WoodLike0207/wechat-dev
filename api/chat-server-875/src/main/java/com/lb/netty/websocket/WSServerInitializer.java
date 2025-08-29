@@ -11,7 +11,7 @@ import io.netty.handler.stream.ChunkedWriteHandler;
 import io.netty.handler.timeout.IdleStateHandler;
 
 /**
- * @Title: HttpServerInitializer
+ * @Title: WSServerInitializer
  * @Author Wood
  * @Package com.lb.netty
  * @Date 2025/8/28 9:25
