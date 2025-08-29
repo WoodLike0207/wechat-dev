@@ -3,6 +3,7 @@ package com.lb.controller;
 import com.lb.MinIOConfig;
 import com.lb.MinIOUtils;
 import com.lb.api.feign.UserInfoMicroServiceFeign;
+import com.lb.exceptions.GraceException;
 import com.lb.grace.result.GraceJSONResult;
 import com.lb.grace.result.ResponseStatusEnum;
 import com.lb.pojo.vo.UsersVO;
@@ -271,6 +272,39 @@ public class FileController {
         videoMsgVO.setCover(coverUrl);
 
         return GraceJSONResult.ok(videoMsgVO);
+    }
+
+    @PostMapping("uploadChatVoice")
+    public GraceJSONResult uploadChatVoice(@RequestParam("file") MultipartFile file,
+                                           String userId) throws Exception {
+        String voiceUrl = uploadForChatFiles(file, userId, "voice");
+        return GraceJSONResult.ok(voiceUrl);
+    }
+
+    private String uploadForChatFiles(MultipartFile file,
+                                      String userId,
+                                      String fileType) throws Exception {
+
+        if (StringUtils.isBlank(userId)) {
+            GraceException.display(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        String filename = file.getOriginalFilename();   // 获得文件原始名称
+        if (StringUtils.isBlank(filename)) {
+            GraceException.display(ResponseStatusEnum.FILE_UPLOAD_FAILD);
+        }
+
+        filename = "chat"
+                + "/" + userId
+                + "/" + fileType
+                + "/" + dealWithoutFilename(filename);
+
+        String fileUrl = MinIOUtils.uploadFile(minIOConfig.getBucketName(),
+                filename,
+                file.getInputStream(),
+                true);
+
+        return fileUrl;
     }
 
     private String dealWithFilename(String filename) {

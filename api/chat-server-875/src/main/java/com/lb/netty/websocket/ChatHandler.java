@@ -63,7 +63,8 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
             UserChannelSession.putUserChannelIdRelation(currentChannelId,senderId);
         }else if (msgType == MsgTypeEnum.WORDS.type
                 || msgType == MsgTypeEnum.IMAGE.type
-                || msgType == MsgTypeEnum.VIDEO.type){
+                || msgType == MsgTypeEnum.VIDEO.type
+                || msgType == MsgTypeEnum.VOICE.type){
             // 发送消息
             List<Channel> receiverChannels = UserChannelSession.getMultiChannels(receiverId);
             if (receiverChannels == null || receiverChannels.isEmpty()){
@@ -74,6 +75,10 @@ public class ChatHandler extends SimpleChannelInboundHandler<TextWebSocketFrame>
                 // 当receiverChannels为空不为空的时候，同账户多端设备接受消息
                 for (Channel c : receiverChannels) {
                     Channel findChannel = clients.find(c.id());
+
+                    if (msgType == MsgTypeEnum.VOICE.type) {
+                        chatMsg.setIsRead(false);
+                    }
 
                     // 若 findChannel != null，说明接收者在当前服务实例上在线
                     if (findChannel != null){
