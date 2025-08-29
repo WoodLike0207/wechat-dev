@@ -1,6 +1,8 @@
 package com.lb.service;
 
 import com.lb.pojo.netty.ChatMsg;
+import com.lb.utils.PagedGridResult;
+import org.springframework.web.bind.annotation.PathVariable;
 
 /**
  * @Title: ChatMessageService
@@ -16,4 +18,17 @@ public interface ChatMessageService {
      * @param chatMsg
      */
     public void saveMsg(ChatMsg chatMsg);
+
+    /**
+     * 查询聊天信息列表
+     * @param senderId
+     * @param receiverId
+     * @param page
+     * @param pageSize
+     * @return
+     */
+    public PagedGridResult queryChatMsgList(String senderId,
+                                            String receiverId,
+                                            Integer page,
+                                            Integer pageSize);
 }
